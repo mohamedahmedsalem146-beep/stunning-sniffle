@@ -1,0 +1,21 @@
+# docker compose up -d   →  https://YOUR_DOMAIN (Caddy gets a free TLS certificate automatically)
+# Set DOMAIN in a .env file next to this one, e.g.  DOMAIN=chat.example.com
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+      TRUST_PROXY: "1"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-FriendSpace <onboarding@resend.dev>}
+    volumes: [ "friendspace-data:/data" ]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: [ "80:80", "443:443" ]
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:3000
+    volumes: [ "caddy-data:/data" ]
+    depends_on: [ app ]
+volumes: { friendspace-data: {}, caddy-data: {} }

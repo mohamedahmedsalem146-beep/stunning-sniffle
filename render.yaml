@@ -1,0 +1,14 @@
+# Render.com blueprint (untested here). Needs a paid plan with a persistent disk: SQLite + uploads must survive restarts.
+services:
+  - type: web
+    name: friendspace
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: COOKIE_SECURE, value: "1" }
+      - { key: DATA_DIR, value: /data }
+      - { key: PUBLIC_URL, sync: false }   # e.g. https://friendspace.onrender.com
+      - { key: ADMIN_EMAIL, sync: false }
+    disk: { name: data, mountPath: /data, sizeGB: 5 }

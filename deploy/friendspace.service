@@ -1,0 +1,17 @@
+[Unit]
+Description=FriendSpace chat
+After=network.target
+
+[Service]
+User=friendspace
+WorkingDirectory=/opt/friendspace
+EnvironmentFile=/opt/friendspace/.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/opt/friendspace/data
+
+[Install]
+WantedBy=multi-user.target
